@@ -79,8 +79,11 @@ module.exports = {
         { username: HOST_USERNAME, password_hash: 'demo-only-not-a-real-hash' },
       ]);
 
-      const [questionSet] = await insert('question_sets', [
-        { name: QUESTION_SET_NAME }
+     const [questionSet] = await insert('question_sets', [
+        {
+          name: QUESTION_SET_NAME,
+          host_id: host.host_id,
+        }
       ]);
 
       const questionData = [
@@ -223,9 +226,18 @@ module.exports = {
 
       // 2. ADDITIONAL QUESTION SETS
       const extraSets = await insert('question_sets', [
-        { name: 'General Knowledge' },
-        { name: 'Computer Science' },
-        { name: 'Digital Literacy' },
+        {
+          name: 'General Knowledge',
+          host_id: host.host_id,
+        },
+        {
+          name: 'Computer Science',
+          host_id: host.host_id,
+        },
+        {
+          name: 'Digital Literacy',
+          host_id: host.host_id,
+        },
       ]);
 
       const [generalSet, computerSet, digitalSet] =
@@ -335,7 +347,7 @@ module.exports = {
           question_set_id: digitalSet,
           board_id: board5,
           join_code: '615824',
-          status: 'CLOSED',
+          status: 'FINISHED',
           created_at: at('2026-10-17T03:00:00Z'),
           started_at: at('2026-10-17T03:05:00Z'),
           finished_at: at('2026-10-17T03:30:00Z'),
@@ -421,7 +433,7 @@ module.exports = {
           joined_at: at('2026-10-16T02:03:00Z'),
         },
 
-        // CLOSED GAME
+        // FINISHED GAME
         {
           session_id: digitalGame,
           user_id: noah,
