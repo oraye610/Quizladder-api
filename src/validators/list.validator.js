@@ -6,6 +6,17 @@ const pageRules = [
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('limit must be 1 to 50').toInt(),
 ];
 
+const searchRules = [
+  query('q')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('q must be a string.')
+    .bail()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('q must not exceed 100 characters.'),
+];
+
 // sort may only name a column on this list, so nobody can sort by password_hash
 // or inject SQL through the URL.
 function sortRules(columns) {
@@ -15,4 +26,4 @@ function sortRules(columns) {
   ];
 }
 
-module.exports = { pageRules, sortRules };
+module.exports = { pageRules, searchRules, sortRules };
