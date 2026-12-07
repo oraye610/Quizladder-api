@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets"
+method: GET
+headers:
+  - key: Authorization
+    value: "Bearer {{hostToken}}"
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 401\", function () {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });"
+    language: text/javascript
+order: 4000

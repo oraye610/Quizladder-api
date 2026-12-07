@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets"
+method: POST
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"{{question_set_name}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      pm.collectionVariables.set(\"question_set_id\", response.question_set_id);"
+    language: text/javascript
+  - type: beforeRequest
+    code: "const uniqueName = \"QuizLadder Set \" + Date.now();\r
+
+      \r
+
+      pm.collectionVariables.set(\"question_set_name\", uniqueName);"
+    language: text/javascript
+order: 1000

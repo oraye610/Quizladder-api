@@ -1,0 +1,24 @@
+$kind: http-request
+url: http://localhost:3001/api/v1/sessions/{{code}}/players
+method: POST
+headers:
+  Authorization: Bearer {{player3Token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"nickname\": \"A\",\r
+
+    \  \"avatar_color\": \"GREEN\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 9000
