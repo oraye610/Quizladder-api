@@ -7,7 +7,8 @@
 // Controllers and services still read only req.user: nothing else changed this week.
 const token = require('../security/token');
 const userRepository = require('../repositories/user.repository');
-const { unauthorized } = require('../errors/app-error');
+const hostRepository = require('../repositories/host.repository');
+const { unauthorized, forbidden } = require('../errors/app-error');
 
 async function currentUser(req, res, next) {
   const header = req.get('Authorization');
@@ -34,8 +35,20 @@ async function currentUser(req, res, next) {
   const account = await userRepository.findById(Number(payload.sub));
   if (!account) throw unauthorized('This account no longer exists.', 'INVALID_TOKEN');
 
+  let hostId;
+  if (account.role === 'HOST') {
+    const host = await hostRepository.findByUserId(account.user_id);
+    if (!host) throw forbidden('This HOST account is not linked to a host profile.');
+    hostId = host.host_id;
+  }
+
   req.account = account;                 // the full account, for GET /auth/me
-  req.user = { user_id: account.user_id, school_id: account.school_id, role: account.role };
+  req.user = {
+    user_id: account.user_id,
+    school_id: account.school_id,
+    role: account.role,
+    host_id: hostId,
+  };
   return next();
 }
 

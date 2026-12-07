@@ -45,6 +45,9 @@ Player.belongsTo(Session, { foreignKey: 'session_id' });
 User.hasMany(Player, { foreignKey: 'user_id' });
 Player.belongsTo(User, { foreignKey: 'user_id' });
 
+User.hasOne(Host, { foreignKey: 'user_id' });
+Host.belongsTo(User, { foreignKey: 'user_id' });
+
 module.exports = {
   sequelize,
   Sequelize,
