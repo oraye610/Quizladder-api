@@ -10,6 +10,9 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Added seeded demo accounts, removed demo-header authentication from requests, and verified all 48 Postman requests after a fresh database reset.
 
 ## M2 · The question bank
+- Date worked: Dec 7, 2026
+- Added searchable, paginated question-set listings, nested question and choice management, and owner-only edits that freeze once a set is used in a game session.
+- Added validated PNG/JPEG cover uploads and expanded the Postman collection to 65 tested requests.
 
 ## M3 · Gameplay
 
