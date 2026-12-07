@@ -76,19 +76,17 @@ Base URL: `http://localhost:3001/api/v1`
 | PATCH | `/sessions/:code` | Host | Change the game status |
 | POST | `/sessions/:code/players` | Player | Join a game session |
 
-### Authentication
+### Demo accounts
 
-The API uses the `X-Demo-User` header for demo authentication.
+These accounts are loaded by `npm run db:reset`. Use the shared password
+`QuizLadder-Demo-2026` to log in at `POST /api/v1/auth/login`.
 
-**Example:**
-
-```http
-X-Demo-User: librarian
-```
-
-**Demo Host Accounts:**
-- `librarian`
-- `librarian2`
+| Role | School ID |
+|---|---|
+| ADMIN | `2099-0001` |
+| HOST | `2099-0002` |
+| HOST (second host) | `2099-0003` |
+| PLAYER | `2023-00123` |
 
 ## What "completed" means in my game
 
