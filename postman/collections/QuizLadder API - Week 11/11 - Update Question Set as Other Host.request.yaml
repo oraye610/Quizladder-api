@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets/{{question_set_id}}"
+method: PATCH
+headers:
+  - key: Authorization
+    value: "Bearer {{otherHostToken}}"
+    disabled: false
+  - key: Content-Type
+    value: application/json
+    disabled: true
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"QuizLadder Unauthorized Update\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 403\", function () {\r
+
+      \    pm.response.to.have.status(403);\r
+
+      });"
+    language: text/javascript
+order: 11000

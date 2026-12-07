@@ -1,0 +1,56 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets/{{question_set_id}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"{{updated_question_set_name}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Updated name is not empty\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response.name).to.be.a(\"string\");\r
+
+      \    pm.expect(response.name).to.not.be.empty;\r
+
+      });"
+    language: text/javascript
+  - type: beforeRequest
+    code: "const uniqueUpdateName = \"QuizLadder Updated \" + Date.now();\r
+
+      \r
+
+      pm.collectionVariables.set(\r
+
+      \    \"updated_question_set_name\",\r
+
+      \    uniqueUpdateName\r
+
+      );\r
+
+      \r
+
+      console.log(\"Generated name:\", uniqueUpdateName);"
+    language: text/javascript
+settings:
+  disabledSystemHeaders:
+    - content-type
+order: 10000

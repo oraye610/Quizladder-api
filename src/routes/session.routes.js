@@ -29,7 +29,7 @@ router.get(
 // Change session status (HOST only).
 router.patch(
   '/:code',
-  requireUser('HOST'),
+  requireUser('HOST', 'ADMIN'),
   sessionValidator.joinCodeRules,
   sessionValidator.statusRules,
   validate,

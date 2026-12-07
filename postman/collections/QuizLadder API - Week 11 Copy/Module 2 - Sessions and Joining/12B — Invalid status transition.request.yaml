@@ -1,0 +1,18 @@
+$kind: http-request
+url: http://localhost:3001/api/v1/sessions/{{code}}
+method: PATCH
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r\n  \"status\": \"PLAYING\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 409\", function () {\r
+
+      \    pm.response.to.have.status(409);\r
+
+      });"
+    language: text/javascript
+order: 14000

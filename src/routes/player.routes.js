@@ -12,7 +12,7 @@ const requireUser = require('../middlewares/require-user');
 // Join or rejoin a game.
 router.post(
   '/:code/players',
-  requireUser(),
+  requireUser('PLAYER'),
   playerValidator.joinCodeRules,
   playerValidator.joinRules,
   validate,

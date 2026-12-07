@@ -1,0 +1,11 @@
+$kind: collection
+variables:
+  baseUrl: ""
+  host: ""
+  otherHost: ""
+  player: ""
+  setId: ""
+  code: ""
+  question_set_id: ""
+  question_set_name: ""
+  updated_question_set_name: ""
