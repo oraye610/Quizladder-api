@@ -24,6 +24,10 @@ module.exports = (sequelize, DataTypes) => {
           key: 'host_id',
         },
       },
+      cover_path: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
     },
     {
       tableName: 'question_sets',
