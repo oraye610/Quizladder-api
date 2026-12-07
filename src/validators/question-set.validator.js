@@ -1,7 +1,8 @@
 
 'use strict';
 
-const { param, body, check } = require('express-validator');
+const { param, query, body, check } = require('express-validator');
+const listRules = require('./list.validator');
 
 const idParam = [
   param('id')
@@ -44,8 +45,24 @@ const updateRules = [
     .withMessage('Question set name must not exceed 100 characters.'),
 ];
 
+const listRulesForQuestionSets = [
+  ...listRules.pageRules,
+  ...listRules.searchRules,
+  ...listRules.sortRules(['question_set_id', 'name', 'created_at']),
+];
+
+const getRules = [
+  ...idParam,
+  query('include')
+    .optional()
+    .isIn(['questions'])
+    .withMessage('include must be questions.'),
+];
+
 module.exports = {
   idParam,
   createRules,
   updateRules,
+  listRules: listRulesForQuestionSets,
+  getRules,
 };

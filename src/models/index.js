@@ -15,6 +15,8 @@ const sequelize = new Sequelize(
 // Models
 const User = require('./user')(sequelize, DataTypes);
 const QuestionSet = require('./question-set')(sequelize, DataTypes);
+const Question = require('./question')(sequelize, DataTypes);
+const Answer = require('./answer')(sequelize, DataTypes);
 const Host = require('./host')(sequelize, DataTypes);
 const Session = require('./session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
@@ -28,6 +30,12 @@ Session.belongsTo(Host, { foreignKey: 'host_id' });
 // QuestionSet and Session
 QuestionSet.hasMany(Session, { foreignKey: 'question_set_id' });
 Session.belongsTo(QuestionSet, { foreignKey: 'question_set_id' });
+
+// QuestionSet, Question, and Answer
+QuestionSet.hasMany(Question, { foreignKey: 'question_set_id', as: 'questions' });
+Question.belongsTo(QuestionSet, { foreignKey: 'question_set_id', as: 'question_set' });
+Question.hasMany(Answer, { foreignKey: 'question_id', as: 'choices' });
+Answer.belongsTo(Question, { foreignKey: 'question_id', as: 'question' });
 
 // Board and Session
 Board.hasOne(Session, { foreignKey: 'board_id' });
@@ -54,6 +62,8 @@ module.exports = {
   DataTypes,
   User,
   QuestionSet,
+  Question,
+  Answer,
   Host,
   Session,
   Player,
