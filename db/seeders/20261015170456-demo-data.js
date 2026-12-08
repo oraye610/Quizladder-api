@@ -117,7 +117,7 @@ module.exports = {
         });
       });
 
-      await insert('answers', answers);
+      const insertedAnswers = await insert('answers', answers);
 
       const [q1, q2, q3] =
         questions.map((q) => q.question_id);
@@ -171,6 +171,18 @@ module.exports = {
 
       const [pAna, pBen, pCarla, pDino, pAna2, pEli, pFaye] =
         players.map((p) => p.player_id);
+
+      const wrongAnswer = insertedAnswers.find(
+        (answer) => String(answer.question_id) === String(q2) && !answer.is_correct
+      );
+      if (!wrongAnswer) throw new Error('The seed question has no incorrect answer.');
+      await insert('player_answers', [{
+        player_id: pDino,
+        question_id: q2,
+        choice_id: wrongAnswer.answer_id,
+        points: 0,
+        answered_at: at('2026-10-10T01:28:30Z'),
+      }]);
 
       const turn = (session, player, n, dice, start, end, extra = {}) => ({
         session_id: session,
@@ -485,6 +497,13 @@ module.exports = {
       const codes = {
         codes: [...JOIN_CODES, '846291', '921735', '615824']
       };
+
+      await run(
+        `DELETE FROM player_answers WHERE player_id IN (
+          SELECT player_id FROM players WHERE session_id IN (${sessions})
+        )`,
+        codes
+      );
 
       // Delete turns and players
       await run(

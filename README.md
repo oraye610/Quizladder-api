@@ -66,6 +66,14 @@ not load demo seed data. Configure `HUB_API_KEY`, `CORS_ORIGINS`,
 `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the Render dashboard; do not put their
 values in this repository.
 
+## Tests
+
+Run the Jest suite with `npm test`, or generate line-coverage output with
+`npm run test:coverage`. Jest rebuilds and seeds its isolated test database
+before each run. Local `DB_*` settings use `<DB_NAME>_test`; when using a
+connection URL, set `TEST_DATABASE_URL` to a separate database whose name ends
+in `_test`. Never point test configuration at a database containing user data.
+
 ## Endpoints (Hub Contract v1.2)
 
 Base URL: `http://localhost:3001/api/v1`
