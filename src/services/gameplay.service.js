@@ -75,6 +75,85 @@ async function advanceTurn(session, currentPlayer, transaction) {
   return next.player_id;
 }
 
+async function resolveExpiredAction(session, transaction, now = new Date()) {
+  if (session.status !== 'RUNNING') return null;
+
+  const pending = await turnRepository.findPending(
+    session.session_id,
+    transaction,
+    transaction.LOCK.UPDATE
+  );
+  if (pending) {
+    if (pending.event_type !== 'QUESTION') return null;
+
+    const startedAt = session.question_started_at || pending.started_at;
+    if (!startedAt || now.getTime() - new Date(startedAt).getTime() <= ANSWER_LIMIT_MS) {
+      return null;
+    }
+
+    if (String(session.active_player_id) !== String(pending.player_id)) {
+      throw new Error('The pending question player is not the active player.');
+    }
+
+    const player = await playerRepository.findByIdAndSession(
+      pending.player_id,
+      session.session_id,
+      transaction,
+      transaction.LOCK.UPDATE
+    );
+    if (!player) throw new Error('The pending question player has no seat in the session.');
+
+    const position = Math.max(1, player.position - 3);
+    const resolvedPosition = await applyTileEffect(session.board_id, position, transaction);
+    await player.update({ position: resolvedPosition }, { transaction });
+    await completePlayer(session, player, transaction);
+    await turnRepository.update(pending, { event_amount: -3, ended_at: now }, transaction);
+    const activePlayerId = await advanceTurn(session, player, transaction);
+
+    return {
+      turn_id: pending.turn_id,
+      dice_result: null,
+      position: player.position,
+      event_type: 'NONE',
+      active_player_id: activePlayerId,
+      skipped: true,
+    };
+  }
+
+  if (!session.turn_started_at || now.getTime() - new Date(session.turn_started_at).getTime() <= TURN_LIMIT_MS) {
+    return null;
+  }
+
+  const player = await playerRepository.findByIdAndSession(
+    session.active_player_id,
+    session.session_id,
+    transaction,
+    transaction.LOCK.UPDATE
+  );
+  if (!player) throw new Error('The active player has no seat in the session.');
+
+  const turnNumber = await turnRepository.countBySession(session.session_id, transaction) + 1;
+  const skippedTurn = await turnRepository.create({
+    session_id: session.session_id,
+    player_id: player.player_id,
+    turn_number: turnNumber,
+    dice_result: null,
+    event_type: 'NONE',
+    started_at: session.turn_started_at,
+    ended_at: now,
+  }, transaction);
+  const activePlayerId = await advanceTurn(session, player, transaction);
+
+  return {
+    turn_id: skippedTurn.turn_id,
+    dice_result: null,
+    position: player.position,
+    event_type: 'NONE',
+    active_player_id: activePlayerId,
+    skipped: true,
+  };
+}
+
 async function getCurrentQuestion(session, player, transaction) {
   const pendingTurn = await turnRepository.findPending(session.session_id, transaction);
   let question;
@@ -145,52 +224,16 @@ async function roll(code, user) {
     }
     if (player.finished_at) throw conflict('PLAYER_FINISHED', 'Finished players cannot take another turn.');
 
-    const pending = await turnRepository.findPending(session.session_id, transaction, transaction.LOCK.UPDATE);
     const now = new Date();
-    const turnNumber = await turnRepository.countBySession(session.session_id, transaction) + 1;
+    const expiredAction = await resolveExpiredAction(session, transaction, now);
+    if (expiredAction) return expiredAction;
+
+    const pending = await turnRepository.findPending(session.session_id, transaction, transaction.LOCK.UPDATE);
     if (pending) {
-      const startedAt = session.question_started_at || pending.started_at;
-      if (pending.event_type !== 'QUESTION' || now.getTime() - new Date(startedAt).getTime() <= ANSWER_LIMIT_MS) {
-        throw conflict('EVENT_PENDING', 'Resolve the current event before rolling again.');
-      }
-
-      const position = Math.max(1, player.position - 3);
-      const resolvedPosition = await applyTileEffect(session.board_id, position, transaction);
-      await player.update({ position: resolvedPosition }, { transaction });
-      await completePlayer(session, player, transaction);
-      await turnRepository.update(pending, { event_amount: -3, ended_at: now }, transaction);
-      const activePlayerId = await advanceTurn(session, player, transaction);
-      return {
-        turn_id: pending.turn_id,
-        dice_result: null,
-        position: player.position,
-        event_type: 'NONE',
-        active_player_id: activePlayerId,
-        skipped: true,
-      };
+      throw conflict('EVENT_PENDING', 'Resolve the current event before rolling again.');
     }
 
-    if (session.turn_started_at && now.getTime() - new Date(session.turn_started_at).getTime() > TURN_LIMIT_MS) {
-      const skippedTurn = await turnRepository.create({
-        session_id: session.session_id,
-        player_id: player.player_id,
-        turn_number: turnNumber,
-        dice_result: null,
-        event_type: 'NONE',
-        started_at: session.turn_started_at,
-        ended_at: now,
-      }, transaction);
-      const activePlayerId = await advanceTurn(session, player, transaction);
-      return {
-        turn_id: skippedTurn.turn_id,
-        dice_result: null,
-        position: player.position,
-        event_type: 'NONE',
-        active_player_id: activePlayerId,
-        skipped: true,
-      };
-    }
-
+    const turnNumber = await turnRepository.countBySession(session.session_id, transaction) + 1;
     const diceResult = crypto.randomInt(1, 7);
     const landedPosition = bouncedPosition(player.position, diceResult);
     const tile = await boardRepository.findTile(session.board_id, landedPosition, transaction);
@@ -254,15 +297,6 @@ async function answer(code, user, data) {
     assertRunning(session);
 
     const player = await findSeatedPlayer(session, user.user_id, transaction, transaction.LOCK.UPDATE);
-    const alreadyAnswered = await playerAnswerRepository.findByPlayerAndQuestion(
-      player.player_id,
-      data.question_id,
-      transaction
-    );
-    if (alreadyAnswered) {
-      throw conflict('ALREADY_ANSWERED', 'You have already answered this question.');
-    }
-
     const pendingTurn = await turnRepository.findPending(session.session_id, transaction, transaction.LOCK.UPDATE);
     if (pendingTurn && pendingTurn.event_type === 'PUNISHMENT') {
       throw conflict('EVENT_PENDING', 'Resolve the punishment before answering a question.');
@@ -284,6 +318,15 @@ async function answer(code, user, data) {
       (isEventQuestion && String(question.question_id) !== String(pendingTurn.question_id))
     ) {
       throw conflict('NOT_CURRENT_QUESTION', 'That is not the current question.');
+    }
+
+    const alreadyAnswered = await playerAnswerRepository.findByPlayerAndQuestion(
+      player.player_id,
+      question.question_id,
+      transaction
+    );
+    if (alreadyAnswered) {
+      throw conflict('ALREADY_ANSWERED', 'You have already answered this question.');
     }
 
     const choice = await answerRepository.findByIdAndQuestion(
@@ -422,4 +465,6 @@ module.exports = {
   punish,
   leaderboard,
   pointsFor,
+  TURN_LIMIT_MS,
+  resolveExpiredAction,
 };

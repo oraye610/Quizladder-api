@@ -11,11 +11,11 @@ const { forbidden, notFound, conflict } = require('../errors/app-error');
 
 const NEXT_STATUS = {
   WAITING: ['PLAYING', 'RUNNING', 'FINISHED'],
-  PLAYING: ['FINISHED'],
+  PLAYING: ['RUNNING', 'FINISHED'],
   RUNNING: ['FINISHED'],
   FINISHED: [],
 };
-const ACTIVE_STATUSES = ['PLAYING', 'RUNNING'];
+const ACTIVE_STATUSES = ['RUNNING'];
 
 async function findOrFail(code) {
   const session = await sessionRepository.findByCode(code);
