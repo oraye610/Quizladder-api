@@ -71,7 +71,15 @@ async function createWithTiles(transaction) {
   return board;
 }
 
+function findTile(boardId, tileNumber, transaction) {
+  return Tile.findOne({
+    where: { board_id: boardId, tile_number: tileNumber },
+    transaction,
+  });
+}
+
 module.exports = {
   createWithTiles,
   buildTiles,
+  findTile,
 };

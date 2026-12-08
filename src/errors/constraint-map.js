@@ -23,6 +23,16 @@ module.exports = {
     code: 'NICKNAME_TAKEN',
     message: 'That nickname is already used in this game.',
   },
+  players_session_id_user_id_unique: {
+    status: 409,
+    code: 'PLAYER_ALREADY_JOINED',
+    message: 'This account already has a seat in the game.',
+  },
+  player_answers_player_id_question_id_key: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You have already answered this question.',
+  },
   // Duplicate question-set name.
   question_sets_name_key: {
     status: 409,

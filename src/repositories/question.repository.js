@@ -33,6 +33,31 @@ function findByIdAndSet(questionId, questionSetId, transaction) {
   });
 }
 
+function findAtPosition(questionSetId, position, transaction) {
+  return Question.findOne({
+    where: { question_set_id: questionSetId },
+    offset: position - 1,
+    order: [['question_id', 'ASC']],
+    transaction,
+  }).then((question) => question && findById(question.question_id, {
+    includeChoices: true,
+    transaction,
+  }));
+}
+
+function findAllForSet(questionSetId, transaction) {
+  return Question.findAll({
+    where: { question_set_id: questionSetId },
+    include: [{ model: Answer, as: 'choices' }],
+    order: [['question_id', 'ASC'], [{ model: Answer, as: 'choices' }, 'choice_index', 'ASC']],
+    transaction,
+  });
+}
+
+function countBySet(questionSetId, transaction) {
+  return Question.count({ where: { question_set_id: questionSetId }, transaction });
+}
+
 function create(data, transaction) {
   return Question.create(data, { transaction });
 }
@@ -49,6 +74,9 @@ module.exports = {
   findAndCountAllBySet,
   findById,
   findByIdAndSet,
+  findAtPosition,
+  findAllForSet,
+  countBySet,
   create,
   update,
   remove,

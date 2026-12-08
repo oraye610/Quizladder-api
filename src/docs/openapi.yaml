@@ -20,6 +20,8 @@ tags:
   - name: Hub Contract
     description: The endpoints every game provides to the Library Game Hub
   - name: Accounts
+  - name: Gameplay
+    description: Server-authoritative Snakes and Ladders sessions
 components:
   securitySchemes:
     bearerAuth:
@@ -377,3 +379,285 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           description: An admin cannot change their own role
+  /sessions:
+    post:
+      tags:
+        - Gameplay
+      summary: Create a waiting game session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_set_id
+              properties:
+                question_set_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        "201":
+          description: The session and its 100-tile board
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /sessions/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{6}$
+    get:
+      tags:
+        - Gameplay
+      summary: Read a session by its six-digit join code
+      responses:
+        "200":
+          description: Current game state, including active player and question timer
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Gameplay
+      summary: Start or finish a game, or advance exactly one question
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - RUNNING
+                    - PLAYING
+                    - FINISHED
+                current_position:
+                  type: integer
+                  minimum: 1
+      responses:
+        "200":
+          description: Updated game state
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/players:
+    get:
+      tags:
+        - Gameplay
+      summary: List players seated in a game
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      responses:
+        "200":
+          description: The seated players
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - Gameplay
+      summary: Join with a nickname and receive an available avatar color
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nickname
+              properties:
+                nickname:
+                  type: string
+                  minLength: 2
+                  maxLength: 30
+      responses:
+        "201":
+          description: Player seat and assigned color
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/roll:
+    post:
+      tags:
+        - Gameplay
+      summary: Roll the server-controlled six-sided die
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      responses:
+        "200":
+          description: Dice result, movement, event and next active player
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/question:
+    get:
+      tags:
+        - Gameplay
+      summary: Read the current question without disclosing correctness
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      responses:
+        "200":
+          description: Question text and choices, with no correct-answer flags
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/answers:
+    post:
+      tags:
+        - Gameplay
+      summary: Submit one answer and let the server score it
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_id
+                - choice_id
+              properties:
+                question_id:
+                  type: integer
+                choice_id:
+                  type: integer
+      responses:
+        "200":
+          description: Correctness, awarded points and resulting board position
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/punishments:
+    post:
+      tags:
+        - Gameplay
+      summary: Move another player backward by one to six tiles
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - target_player_id
+                - amount
+              properties:
+                target_player_id:
+                  type: integer
+                amount:
+                  type: integer
+                  minimum: 1
+                  maximum: 6
+      responses:
+        "200":
+          description: Applied deduction and updated position
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions/{code}/leaderboard:
+    get:
+      tags:
+        - Gameplay
+      summary: Read scores, board positions and finish order
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Ranked player standings
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"

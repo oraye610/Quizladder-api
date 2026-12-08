@@ -14,6 +14,7 @@ const VALID_AVATAR_COLORS = [
   'GREEN',
   'YELLOW',
 ];
+const MAX_PLAYERS = 4;
 
 async function joinOrRejoin(code, data, user) {
   const session = await sessionService.findOrFail(code);
@@ -40,8 +41,12 @@ async function joinOrRejoin(code, data, user) {
     );
   }
 
+  const players = await playerRepository.findAllSeats(session.session_id);
+  if (players.length >= MAX_PLAYERS) {
+    throw conflict('SESSION_FULL', 'This game already has four players.');
+  }
+
   const nickname = data.nickname?.trim();
-  const avatarColor = data.avatar_color?.toUpperCase();
 
   if (!nickname) {
     throw badRequest(
@@ -50,11 +55,12 @@ async function joinOrRejoin(code, data, user) {
     );
   }
 
-  if (!VALID_AVATAR_COLORS.includes(avatarColor)) {
-    throw badRequest(
-      'INVALID_AVATAR_COLOR',
-      'Avatar color must be RED, BLUE, GREEN, or YELLOW.'
-    );
+  const availableColors = VALID_AVATAR_COLORS.filter(
+    (color) => !players.some((player) => player.avatar_color === color)
+  );
+  const avatarColor = availableColors[0];
+  if (!avatarColor) {
+    throw conflict('SESSION_FULL', 'This game already has four players.');
   }
 
   // Let database constraint errors reach the global error handler.
@@ -64,6 +70,7 @@ async function joinOrRejoin(code, data, user) {
     nickname,
     avatar_color: avatarColor,
     position: 1,
+    score: 0,
     finish_position: null,
     finished_at: null,
     joined_at: new Date(),

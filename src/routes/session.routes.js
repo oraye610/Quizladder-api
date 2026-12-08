@@ -5,7 +5,9 @@ const express = require('express');
 const router = express.Router();
 
 const sessionController = require('../controllers/session.controller');
+const gameplayController = require('../controllers/gameplay.controller');
 const sessionValidator = require('../validators/session.validator');
+const gameplayValidator = require('../validators/gameplay.validator');
 const validate = require('../middlewares/validate');
 const requireUser = require('../middlewares/require-user');
 
@@ -34,6 +36,47 @@ router.patch(
   sessionValidator.statusRules,
   validate,
   sessionController.changeStatus
+);
+
+router.get(
+  '/:code/question',
+  requireUser('PLAYER'),
+  sessionValidator.joinCodeRules,
+  validate,
+  gameplayController.getQuestion
+);
+
+router.post(
+  '/:code/roll',
+  requireUser('PLAYER'),
+  sessionValidator.joinCodeRules,
+  validate,
+  gameplayController.roll
+);
+
+router.post(
+  '/:code/answers',
+  requireUser('PLAYER'),
+  sessionValidator.joinCodeRules,
+  gameplayValidator.answerRules,
+  validate,
+  gameplayController.answer
+);
+
+router.post(
+  '/:code/punishments',
+  requireUser('PLAYER'),
+  sessionValidator.joinCodeRules,
+  gameplayValidator.punishmentRules,
+  validate,
+  gameplayController.punish
+);
+
+router.get(
+  '/:code/leaderboard',
+  sessionValidator.leaderboardRules,
+  validate,
+  gameplayController.leaderboard
 );
 
 module.exports = router;

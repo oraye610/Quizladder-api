@@ -22,6 +22,8 @@ const Session = require('./session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
 const Board = require('./board')(sequelize, DataTypes);
 const Tile = require('./tile')(sequelize, DataTypes);
+const Turn = require('./turn')(sequelize, DataTypes);
+const PlayerAnswer = require('./player-answer')(sequelize, DataTypes);
 
 // Host and Session
 Host.hasMany(Session, { foreignKey: 'host_id' });
@@ -52,6 +54,14 @@ Player.belongsTo(Session, { foreignKey: 'session_id' });
 // User and Player
 User.hasMany(Player, { foreignKey: 'user_id' });
 Player.belongsTo(User, { foreignKey: 'user_id' });
+Player.hasMany(PlayerAnswer, { foreignKey: 'player_id' });
+PlayerAnswer.belongsTo(Player, { foreignKey: 'player_id' });
+Question.hasMany(PlayerAnswer, { foreignKey: 'question_id' });
+PlayerAnswer.belongsTo(Question, { foreignKey: 'question_id' });
+Answer.hasMany(PlayerAnswer, { foreignKey: 'choice_id' });
+PlayerAnswer.belongsTo(Answer, { foreignKey: 'choice_id' });
+Session.hasMany(Turn, { foreignKey: 'session_id' });
+Turn.belongsTo(Session, { foreignKey: 'session_id' });
 
 User.hasOne(Host, { foreignKey: 'user_id' });
 Host.belongsTo(User, { foreignKey: 'user_id' });
@@ -69,4 +79,6 @@ module.exports = {
   Player,
   Board,
   Tile,
+  Turn,
+  PlayerAnswer,
 };

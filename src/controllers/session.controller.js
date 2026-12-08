@@ -1,6 +1,7 @@
 
 'use strict';
 
+const { matchedData } = require('express-validator');
 const sessionService = require('../services/session.service');
 
 async function create(req, res, next) {
@@ -34,9 +35,15 @@ async function getByCode(req, res, next) {
 
 async function changeStatus(req, res, next) {
   try {
+    const validated = matchedData(req, { locations: ['body'] });
+    const changes = {};
+    if (validated.status !== undefined) changes.status = validated.status;
+    if (validated.current_position !== undefined) {
+      changes.current_position = validated.current_position;
+    }
     const session = await sessionService.changeStatus(
       req.params.code,
-      req.body.status,
+      changes,
       req.user
     );
 
