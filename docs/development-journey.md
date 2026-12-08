@@ -19,6 +19,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Added server-timed gameplay questions and one-answer-per-player enforcement, transactional score increments, server-side dice rolls, event resolution, punishment movement, bounce-back, and finish-order leaderboards.
 - Changed player joining to nickname-only requests with server-assigned available colors, replacing the former client-supplied `avatar_color` field. Extended `PATCH /sessions/:code` with sequential question advancement and prevented closing before all players finish.
 - Added gameplay migrations and whole-game Postman coverage; verified the exported collection completes a game and appears in Hub results.
+- Added PostgreSQL-backed timeout processing for unanswered question events and inactive turns, and made gameplay actions and question advancement require `RUNNING`.
 
 ## M4 · Automated tests and server preparation
 

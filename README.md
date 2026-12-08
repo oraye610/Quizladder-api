@@ -82,7 +82,7 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | `/sessions/:code/punishments` | Active player | Deduct 1–6 tiles from another player |
 | GET | `/sessions/:code/leaderboard?limit=10` | Public / Any caller | Read score and finish-order standings |
 
-Games require 2–4 players. Starting sets `current_position` to 1 and starts the server-side question timer. `PATCH /sessions/:code` accepts only the next `current_position`; it returns `NOT_NEXT_QUESTION` for a skip and `NO_MORE_QUESTIONS` after the last question. The API accepts `RUNNING` as the gameplay status and retains `PLAYING` for existing clients.
+Games require 2–4 players. Starting with `RUNNING` sets `current_position` to 1 and starts the server-side question timer. `PATCH /sessions/:code` accepts only the next `current_position`; it returns `NOT_NEXT_QUESTION` for a skip and `NO_MORE_QUESTIONS` after the last question. Gameplay endpoints and question advancement require `RUNNING`; legacy `PLAYING` sessions must transition to `RUNNING` before play can continue. A server worker skips inactive turns after 10 seconds and resolves unanswered question events after 15 seconds, including after an API restart.
 
 ### Demo accounts
 

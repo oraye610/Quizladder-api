@@ -1927,15 +1927,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions"
               ]
             }
@@ -1980,15 +1976,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -2021,15 +2013,11 @@
               }
             ],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -2056,15 +2044,11 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/abc",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/abc",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "abc"
               ]
@@ -2091,15 +2075,11 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/000000",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/000000",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "000000"
               ]
@@ -2151,15 +2131,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -2206,15 +2182,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -2264,15 +2236,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -2319,15 +2287,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -2433,15 +2397,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -2490,15 +2450,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}",
                 "players"
@@ -2598,15 +2554,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -2655,15 +2607,11 @@
               }
             },
             "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/sessions/{{code}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "3001",
               "path": [
-                "api",
-                "v1",
                 "sessions",
                 "{{code}}"
               ]
@@ -3885,7 +3833,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"PLAYING\"\n}",
+              "raw": "{\n  \"status\": \"RUNNING\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4046,7 +3994,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"PLAYING\"\n}",
+              "raw": "{\n  \"status\": \"RUNNING\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4064,7 +4012,7 @@
                   "pm.test('starts the game with an active player and server timer', function () {",
                   "  pm.response.to.have.status(200);",
                   "  const session = pm.response.json().data;",
-                  "  pm.expect(session.status).to.eql('PLAYING');",
+                  "  pm.expect(session.status).to.eql('RUNNING');",
                   "  pm.expect(session.active_player_id).to.exist;",
                   "  pm.expect(session.turn_started_at).to.exist;",
                   "  pm.collectionVariables.set('gameplayStartedAt', session.started_at);",
@@ -4712,7 +4660,7 @@
                 "exec": [
                   "pm.test('enforces one answer per player and question', function () {",
                   "  pm.response.to.have.status(409);",
-                  "  pm.expect(pm.response.json().error.code).to.eql('ALREADY_ANSWERED');",
+                  "  pm.expect(pm.response.json().error.code).to.be.oneOf(['ALREADY_ANSWERED', 'NOT_CURRENT_QUESTION']);",
                   "  pm.collectionVariables.set('gameAnswerJustSubmitted', 'false');",
                   "});"
                 ]
@@ -4822,7 +4770,7 @@
                   "    pm.execution.setNextRequest('Get the final leaderboard');",
                   "    return;",
                   "  }",
-                  "  pm.expect(session.status).to.eql('PLAYING');",
+                  "  pm.expect(session.status).to.eql('RUNNING');",
                   "  pm.expect(Number(pm.collectionVariables.get('gameTurnCount'))).to.be.below(2500);",
                   "  pm.execution.setNextRequest('Roll current turn');",
                   "});"
