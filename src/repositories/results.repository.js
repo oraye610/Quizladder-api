@@ -1,6 +1,6 @@
 // Hub Contract rule 7: retrieve players from finished QuizLadder games.
-// Score is the final board position (100 for every finisher, since they must
-// land exactly on tile 100). finish_position decides the rank.
+// New gameplay scores are accumulated in players.score. The fallback keeps
+// older seeded games, created before score tracking, visible to the Hub.
 
 const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../models');
@@ -13,7 +13,12 @@ async function findFinishedGamePlayers(since) {
       s.finished_at AS ended_at,
       u.school_id AS school_id,
       p.nickname AS nickname,
-      p.position AS score,
+      CASE
+        WHEN p.score = 0 AND NOT EXISTS (
+          SELECT 1 FROM player_answers AS pa WHERE pa.player_id = p.player_id
+        ) THEN p.position
+        ELSE p.score
+      END AS score,
       p.finish_position AS finish_position,
       (p.finished_at IS NOT NULL) AS completed
     FROM game_sessions AS s

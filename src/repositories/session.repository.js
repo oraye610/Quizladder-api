@@ -3,9 +3,10 @@
 
 const { Session } = require('../models');
 
-function findByCode(code) {
+function findByCode(code, options = {}) {
   return Session.findOne({
     where: { join_code: code },
+    ...options,
   });
 }
 
@@ -17,8 +18,8 @@ function create(data, transaction) {
   return Session.create(data, { transaction });
 }
 
-function update(session, changes) {
-  return session.update(changes);
+function update(session, changes, transaction) {
+  return session.update(changes, { transaction });
 }
 
 module.exports = {

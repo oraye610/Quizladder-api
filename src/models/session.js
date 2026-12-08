@@ -41,6 +41,22 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.DATE,
         allowNull: true,
       },
+      current_position: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      question_started_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      active_player_id: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+      },
+      turn_started_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
       finished_at: {
         type: DataTypes.DATE,
         allowNull: true,

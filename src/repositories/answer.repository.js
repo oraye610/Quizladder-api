@@ -13,7 +13,15 @@ function removeByQuestionId(questionId, transaction) {
   });
 }
 
+function findByIdAndQuestion(answerId, questionId, transaction) {
+  return Answer.findOne({
+    where: { answer_id: answerId, question_id: questionId },
+    transaction,
+  });
+}
+
 module.exports = {
   createMany,
   removeByQuestionId,
+  findByIdAndQuestion,
 };

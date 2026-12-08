@@ -73,8 +73,16 @@ Base URL: `http://localhost:3001/api/v1`
 |---|---|---|---|
 | POST | `/sessions` | Host | Create a game session |
 | GET | `/sessions/:code` | Public / Any caller | Read a game using its join code |
-| PATCH | `/sessions/:code` | Host | Change the game status |
-| POST | `/sessions/:code/players` | Player | Join a game session |
+| PATCH | `/sessions/:code` | Host | Start/finish a game or advance exactly one question |
+| POST | `/sessions/:code/players` | Player | Join with a nickname; the server assigns an available color |
+| GET | `/sessions/:code/players` | Public / Any caller | List seated players |
+| POST | `/sessions/:code/roll` | Seated player | Roll the server-generated die and resolve movement |
+| GET | `/sessions/:code/question` | Seated player | Read the current question and choices without correctness |
+| POST | `/sessions/:code/answers` | Seated player | Submit only `question_id` and `choice_id` |
+| POST | `/sessions/:code/punishments` | Active player | Deduct 1–6 tiles from another player |
+| GET | `/sessions/:code/leaderboard?limit=10` | Public / Any caller | Read score and finish-order standings |
+
+Games require 2–4 players. Starting sets `current_position` to 1 and starts the server-side question timer. `PATCH /sessions/:code` accepts only the next `current_position`; it returns `NOT_NEXT_QUESTION` for a skip and `NO_MORE_QUESTIONS` after the last question. The API accepts `RUNNING` as the gameplay status and retains `PLAYING` for existing clients.
 
 ### Demo accounts
 
@@ -90,9 +98,9 @@ These accounts are loaded by `npm run db:reset`. Use the shared password
 
 ## What "completed" means in my game
 
-A player is considered to have completed the game upon landing exactly on tile 100 of the Snakes and Ladders board, with any roll exceeding 100 causing the player to move backward from tile 100. The player's `finished_at` timestamp is recorded upon completion. The game session is marked as `FINISHED` when the top three players have completed the game or when the host manually ends the session.
+A player is considered to have completed the game upon landing exactly on tile 100 of the Snakes and Ladders board, with any roll exceeding 100 causing the player to move backward from tile 100. The player's `finished_at` timestamp and finish position are recorded upon completion. The game session changes to `FINISHED` only after every player reaches tile 100; a host cannot close an unfinished game.
 
-All players who finish receive a score of 100. Their ranks are determined by the order in which they reach tile 100, with the first finisher ranked 1, the second ranked 2, and so on. Players who do not finish are assigned no rank and receive a score equal to their final board position.
+Correct answers to question events add time-weighted points: `round(1000 × (1 − elapsed_ms / (2 × 15000)))`. Wrong or late answers add zero points; the server measures elapsed time from `question_started_at`. Event movement is +2 tiles for a correct answer, −2 for a wrong answer, and −3 when no answer is submitted before the 15-second deadline. Every player may answer a given question once. The leaderboard uses finish order; Hub results report each player's accumulated answer score and rank equal scores together.
 
 ## Tables
 
@@ -106,6 +114,7 @@ All players who finish receive a score of 100. Their ranks are determined by the
 8.game_sessions
 9.players (one seat per account per game: UNIQUE (session_id, user_id))
 10.turns
+11.player_answers (one answer per player per question)
 
 ## Database scripts
 

@@ -2117,7 +2117,13 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});"
+                  "pm.test('joins with only a nickname and receives an assigned seat color', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const player = pm.response.json().data;",
+                  "  pm.expect(player.avatar_color).to.be.oneOf(['RED', 'BLUE', 'GREEN', 'YELLOW']);",
+                  "  pm.collectionVariables.set('legacyPlayerOneSeatId', player.player_id);",
+                  "  pm.collectionVariables.set('legacyPlayerOneColor', player.avatar_color);",
+                  "});"
                 ]
               }
             }
@@ -2137,7 +2143,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Naruto\",\r\n  \"avatar_color\": \"RED\"\r\n}",
+              "raw": "{\n  \"nickname\": \"Naruto\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2192,7 +2198,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Naruto\",\r\n  \"avatar_color\": \"RED\"\r\n}",
+              "raw": "{\n  \"nickname\": \"Naruto\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2227,7 +2233,10 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 409\", function () {\r\n    pm.response.to.have.status(409);\r\n});"
+                  "pm.test('rejects a nickname already used in this game', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NICKNAME_TAKEN');",
+                  "});"
                 ]
               }
             }
@@ -2247,7 +2256,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Naruto\",\r\n  \"avatar_color\": \"BLUE\"\r\n}",
+              "raw": "{\n  \"nickname\": \"Naruto\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2302,7 +2311,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"A\",\r\n  \"avatar_color\": \"GREEN\"\r\n}",
+              "raw": "{\n  \"nickname\": \"A\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2328,6 +2337,62 @@
           "response": []
         },
         {
+          "name": "09A - Second player joins with an available color",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{code}}/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{code}}",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"Sasuke\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('assigns a different available color to player two', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const player = pm.response.json().data;",
+                  "  pm.expect(player.avatar_color).to.be.oneOf(['RED', 'BLUE', 'GREEN', 'YELLOW']);",
+                  "  pm.expect(player.avatar_color).not.to.eql(pm.collectionVariables.get('legacyPlayerOneColor'));",
+                  "  pm.collectionVariables.set('legacyPlayerTwoSeatId', player.player_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "10 — The host starts the game",
           "event": [
             {
@@ -2337,7 +2402,10 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});"
+                  "pm.test('starts only after two players have joined', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.status).to.eql('PLAYING');",
+                  "});"
                 ]
               }
             }
@@ -2391,7 +2459,10 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 409\", function () {\r\n    pm.response.to.have.status(409);\r\n});"
+                  "pm.test('does not allow new players after the game starts', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('SESSION_NOT_JOINABLE');",
+                  "});"
                 ]
               }
             }
@@ -2401,7 +2472,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{player2Token}}",
+                "value": "Bearer {{player3Token}}",
                 "type": "text"
               },
               {
@@ -2411,7 +2482,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Sasuke\",\r\n  \"avatar_color\": \"BLUE\"\r\n}",
+              "raw": "{\n  \"nickname\": \"Sasuke\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2496,7 +2567,10 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});"
+                  "pm.test('prevents a host ending an unfinished game', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('GAME_NOT_COMPLETE');",
+                  "});"
                 ]
               }
             }
@@ -2550,7 +2624,10 @@
                 "packages": {},
                 "requests": {},
                 "exec": [
-                  "pm.test(\"Status code is 409\", function () {\r\n    pm.response.to.have.status(409);\r\n});"
+                  "pm.test('rejects an unsupported session status', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_FAILED');",
+                  "});"
                 ]
               }
             }
@@ -2570,7 +2647,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"status\": \"PLAYING\"\r\n}",
+              "raw": "{\n  \"status\": \"NOT_A_STATUS\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3187,6 +3264,1658 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Play a whole game",
+      "item": [
+        {
+          "name": "Create a gameplay question set",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{gameplayQuestionSetName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('gameplayQuestionSetName', 'Gameplay ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creates a fresh question set for the game', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('gameplayQuestionSetId', pm.response.json().question_set_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add gameplay question 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{gameplayQuestionSetId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{gameplayQuestionSetId}}",
+                "questions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"Gameplay question 1: which answer is correct?\",\n  \"choices\": [\n    {\n      \"answer_text\": \"Correct choice\",\n      \"is_correct\": true\n    },\n    {\n      \"answer_text\": \"Wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Another wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Last wrong choice\",\n      \"is_correct\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('adds four choices and exactly one correct answer', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question.choices.filter((choice) => choice.is_correct)).to.have.lengthOf(1);",
+                  "  if (1 === 1) {",
+                  "    pm.collectionVariables.set('gameplayQuestionId', question.question_id);",
+                  "    pm.collectionVariables.set('gameplayFirstChoiceId', question.choices[0].answer_id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add gameplay question 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{gameplayQuestionSetId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{gameplayQuestionSetId}}",
+                "questions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"Gameplay question 2: which answer is correct?\",\n  \"choices\": [\n    {\n      \"answer_text\": \"Correct choice\",\n      \"is_correct\": true\n    },\n    {\n      \"answer_text\": \"Wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Another wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Last wrong choice\",\n      \"is_correct\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('adds four choices and exactly one correct answer', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question.choices.filter((choice) => choice.is_correct)).to.have.lengthOf(1);",
+                  "  if (2 === 1) {",
+                  "    pm.collectionVariables.set('gameplayQuestionId', question.question_id);",
+                  "    pm.collectionVariables.set('gameplayFirstChoiceId', question.choices[0].answer_id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add gameplay question 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{gameplayQuestionSetId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{gameplayQuestionSetId}}",
+                "questions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"Gameplay question 3: which answer is correct?\",\n  \"choices\": [\n    {\n      \"answer_text\": \"Correct choice\",\n      \"is_correct\": true\n    },\n    {\n      \"answer_text\": \"Wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Another wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Last wrong choice\",\n      \"is_correct\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('adds four choices and exactly one correct answer', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question.choices.filter((choice) => choice.is_correct)).to.have.lengthOf(1);",
+                  "  if (3 === 1) {",
+                  "    pm.collectionVariables.set('gameplayQuestionId', question.question_id);",
+                  "    pm.collectionVariables.set('gameplayFirstChoiceId', question.choices[0].answer_id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add gameplay question 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{gameplayQuestionSetId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{gameplayQuestionSetId}}",
+                "questions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"Gameplay question 4: which answer is correct?\",\n  \"choices\": [\n    {\n      \"answer_text\": \"Correct choice\",\n      \"is_correct\": true\n    },\n    {\n      \"answer_text\": \"Wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Another wrong choice\",\n      \"is_correct\": false\n    },\n    {\n      \"answer_text\": \"Last wrong choice\",\n      \"is_correct\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('adds four choices and exactly one correct answer', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question.choices.filter((choice) => choice.is_correct)).to.have.lengthOf(1);",
+                  "  if (4 === 1) {",
+                  "    pm.collectionVariables.set('gameplayQuestionId', question.question_id);",
+                  "    pm.collectionVariables.set('gameplayFirstChoiceId', question.choices[0].answer_id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create the game",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_set_id\": \"{{gameplayQuestionSetId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creates a waiting game with a six-digit join code', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const session = pm.response.json().data;",
+                  "  pm.expect(session.join_code).to.match(/^\\d{6}$/);",
+                  "  pm.collectionVariables.set('gameplayCode', session.join_code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject roll before the game starts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/roll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "roll"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects a roll before start', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('GAME_NOT_RUNNING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject question read before the game starts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "question"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('does not expose a question before start', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('GAME_NOT_RUNNING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject answer before the game starts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "answers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{gameplayQuestionId}}\",\n  \"choice_id\": \"{{gameplayFirstChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects an answer before start', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('GAME_NOT_RUNNING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject punishment before the game starts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/punishments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "punishments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_player_id\": 1,\n  \"amount\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects punishment before start', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('GAME_NOT_RUNNING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "First player joins the game",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"GamePlayerOne\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('seats the first player with an automatic color', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const player = pm.response.json().data;",
+                  "  pm.expect(player.avatar_color).to.be.oneOf(['RED', 'BLUE', 'GREEN', 'YELLOW']);",
+                  "  pm.collectionVariables.set('gamePlayerOneSeatId', player.player_id);",
+                  "  pm.collectionVariables.set('gamePlayerOneSeatColor', player.avatar_color);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Game cannot start with one player",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PLAYING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('requires at least two players to start', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_ENOUGH_PLAYERS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second player joins the game",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"GamePlayerTwo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('seats the second player with another automatic color', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const player = pm.response.json().data;",
+                  "  pm.expect(player.avatar_color).to.be.oneOf(['RED', 'BLUE', 'GREEN', 'YELLOW']);",
+                  "  pm.expect(player.avatar_color).not.to.eql(pm.collectionVariables.get('gamePlayerOneSeatColor'));",
+                  "  pm.collectionVariables.set('gamePlayerTwoSeatId', player.player_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a duplicate game nickname",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player3Token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"GamePlayerOne\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('keeps game nicknames unique', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NICKNAME_TAKEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start the full game",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PLAYING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('starts the game with an active player and server timer', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const session = pm.response.json().data;",
+                  "  pm.expect(session.status).to.eql('PLAYING');",
+                  "  pm.expect(session.active_player_id).to.exist;",
+                  "  pm.expect(session.turn_started_at).to.exist;",
+                  "  pm.collectionVariables.set('gameplayStartedAt', session.started_at);",
+                  "  pm.collectionVariables.set('gameActivePlayerId', session.active_player_id);",
+                  "  pm.collectionVariables.set('gameTurnCount', '0');",
+                  "  pm.collectionVariables.set('gameWrongAnswerTested', 'false');",
+                  "  pm.collectionVariables.set('gameEnded', 'false');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the first current question",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "question"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns the current question without its answer key', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question.choices.some((choice) => Object.prototype.hasOwnProperty.call(choice, 'is_correct'))).to.eql(false);",
+                  "  pm.collectionVariables.set('gameplayCurrentQuestionId', question.question_id);",
+                  "  pm.collectionVariables.set('gameplayCurrentChoiceId', question.choices[0].choice_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject answering a non-current question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "answers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": 999999,\n  \"choice_id\": \"{{gameplayCurrentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects a skipped question with 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_CURRENT_QUESTION');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject jumping over the next question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('allows only the next question position', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_NEXT_QUESTION');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance to the next question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('advances exactly one question and resets its timer', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const session = pm.response.json().data;",
+                  "  pm.expect(session.current_position).to.eql(2);",
+                  "  pm.expect(session.question_started_at).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance to question three",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('advances to question three', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.current_position).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance to the final question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('allows the final question', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.current_position).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject advancing beyond the final question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns NO_MORE_QUESTIONS after the last question', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NO_MORE_QUESTIONS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the initial game leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/leaderboard?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "leaderboard?limit=10"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('shows both seated players before the first turn', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const players = pm.response.json().data;",
+                  "  pm.expect(players).to.have.lengthOf(2);",
+                  "  pm.expect(players.every((player) => player.position === 1)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Roll current turn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{currentPlayerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/roll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "roll"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const activeId = String(pm.collectionVariables.get('gameActivePlayerId'));",
+                  "const oneId = String(pm.collectionVariables.get('gamePlayerOneSeatId'));",
+                  "const token = activeId === oneId ? pm.collectionVariables.get('playerToken') : pm.collectionVariables.get('player2Token');",
+                  "pm.collectionVariables.set('currentPlayerToken', token);",
+                  "pm.collectionVariables.set('gameTurnCount', String(Number(pm.collectionVariables.get('gameTurnCount') || 0) + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('server generates a six-sided roll and resolves movement', function () {",
+                  "  pm.collectionVariables.set('gameAnswerJustSubmitted', 'false');",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json().data;",
+                  "  pm.expect(result.dice_result).to.be.within(1, 6);",
+                  "  pm.expect(result.position).to.be.within(1, 100);",
+                  "  pm.expect(result.event_type).to.be.oneOf(['NONE', 'QUESTION', 'PUNISHMENT']);",
+                  "  pm.collectionVariables.set('gameEventType', result.event_type);",
+                  "  pm.collectionVariables.set('gameActivePlayerId', result.active_player_id || '');",
+                  "  if (!result.active_player_id) pm.collectionVariables.set('gameEnded', 'true');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the active question if needed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{currentPlayerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "question"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('gameEventType') !== 'QUESTION') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('active question exposes choices without correctness', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const question = pm.response.json().data;",
+                  "  pm.expect(question.choices).to.have.lengthOf(4);",
+                  "  pm.expect(question).not.to.have.property('is_correct');",
+                  "  pm.expect(question.choices.some((choice) => Object.prototype.hasOwnProperty.call(choice, 'is_correct'))).to.eql(false);",
+                  "  const sendWrong = pm.collectionVariables.get('gameWrongAnswerTested') !== 'true';",
+                  "  const selected = sendWrong ? question.choices[1] : question.choices[0];",
+                  "  pm.collectionVariables.set('gameQuestionId', question.question_id);",
+                  "  pm.collectionVariables.set('gameChoiceId', selected.choice_id);",
+                  "  pm.collectionVariables.set('gameSendWrongAnswer', String(sendWrong));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit the active answer if needed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{currentPlayerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "answers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{gameQuestionId}}\",\n  \"choice_id\": \"{{gameChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('gameEventType') !== 'QUESTION') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('server evaluates the selected answer and advances the game', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json().data;",
+                  "  const expectedCorrect = pm.collectionVariables.get('gameSendWrongAnswer') !== 'true';",
+                  "  pm.expect(result.correct).to.eql(expectedCorrect);",
+                  "  pm.expect(result.position_change).to.eql(expectedCorrect ? 2 : -2);",
+                  "  pm.expect(result.position).to.be.within(1, 100);",
+                  "  if (!expectedCorrect) pm.collectionVariables.set('gameWrongAnswerTested', 'true');",
+                  "  pm.collectionVariables.set('gameActivePlayerId', result.active_player_id || '');",
+                  "  pm.collectionVariables.set('gameLastAnsweredQuestionId', pm.collectionVariables.get('gameQuestionId'));",
+                  "  pm.collectionVariables.set('gameAnswerJustSubmitted', 'true');",
+                  "  pm.collectionVariables.set('gameEventType', 'NONE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a second answer for the same question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{currentPlayerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "answers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{gameLastAnsweredQuestionId}}\",\n  \"choice_id\": \"{{gameChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('gameAnswerJustSubmitted') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('enforces one answer per player and question', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ALREADY_ANSWERED');",
+                  "  pm.collectionVariables.set('gameAnswerJustSubmitted', 'false');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve a punishment if needed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{currentPlayerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/punishments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "punishments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_player_id\": \"{{gamePunishmentTargetId}}\",\n  \"amount\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const activeId = String(pm.collectionVariables.get('gameActivePlayerId'));",
+                  "const oneId = String(pm.collectionVariables.get('gamePlayerOneSeatId'));",
+                  "const targetId = activeId === oneId ? pm.collectionVariables.get('gamePlayerTwoSeatId') : pm.collectionVariables.get('gamePlayerOneSeatId');",
+                  "pm.collectionVariables.set('gamePunishmentTargetId', targetId);",
+                  "if (pm.collectionVariables.get('gameEventType') !== 'PUNISHMENT') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('applies the roller-selected punishment amount', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json().data;",
+                  "  pm.expect(result.amount).to.eql(3);",
+                  "  pm.expect(result.position).to.be.within(1, 100);",
+                  "  pm.expect(result.applied).to.be.a('boolean');",
+                  "  pm.collectionVariables.set('gameActivePlayerId', result.active_player_id || '');",
+                  "  pm.collectionVariables.set('gameEventType', 'NONE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Continue gameplay or stop when complete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('continues the same game until every player finishes', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const session = pm.response.json().data;",
+                  "  if (session.status === 'FINISHED') {",
+                  "    pm.collectionVariables.set('gameEnded', 'true');",
+                  "    pm.execution.setNextRequest('Get the final leaderboard');",
+                  "    return;",
+                  "  }",
+                  "  pm.expect(session.status).to.eql('PLAYING');",
+                  "  pm.expect(Number(pm.collectionVariables.get('gameTurnCount'))).to.be.below(2500);",
+                  "  pm.execution.setNextRequest('Roll current turn');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get the final leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameplayCode}}/leaderboard?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameplayCode}}",
+                "leaderboard?limit=10"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lists both finishers in finish order', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const players = pm.response.json().data;",
+                  "  pm.expect(pm.collectionVariables.get('gameEnded')).to.eql('true');",
+                  "  pm.expect(players).to.have.lengthOf(2);",
+                  "  pm.expect(players.map((player) => player.rank)).to.eql([1, 2]);",
+                  "  pm.expect(players.every((player) => player.finished && player.position === 100)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify the game appears in Hub results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Hub-Key",
+                "value": "{{hubKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/results?since=%7B%7BgameplayStartedAt%7D%7D",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "since",
+                  "value": "{{gameplayStartedAt}}",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Hub results include this completed game and its finishers', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json().results.find((game) => game.session_code === pm.collectionVariables.get('gameplayCode'));",
+                  "  pm.expect(result).to.exist;",
+                  "  pm.expect(result.players.filter((player) => player.completed)).to.have.lengthOf(2);",
+                  "  pm.expect(result.players.map((player) => player.rank)).to.eql([1, 2]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [

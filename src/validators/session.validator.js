@@ -1,7 +1,7 @@
 
 'use strict';
 
-const { param, body } = require('express-validator');
+const { param, body, query } = require('express-validator');
 
 const joinCodeRules = [
   param('code')
@@ -19,13 +19,39 @@ const createRules = [
 
 const statusRules = [
   body('status')
+    .optional()
     .trim()
-    .isIn(['PLAYING', 'FINISHED'])
-    .withMessage('Status must be PLAYING or FINISHED.'),
+    .isIn(['PLAYING', 'RUNNING', 'FINISHED'])
+    .withMessage('Status must be PLAYING, RUNNING, or FINISHED.'),
+  body('current_position')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('Current position must be a positive integer.')
+    .toInt(),
+  body().custom((value) => {
+    const bodyValue = value || {};
+    if (bodyValue.status === undefined && bodyValue.current_position === undefined) {
+      throw new Error('Provide a status or current_position.');
+    }
+    return true;
+  }),
+];
+
+const leaderboardRules = [
+  param('code')
+    .isLength({ min: 6, max: 6 })
+    .isNumeric()
+    .withMessage('Join code must be exactly six digits.'),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage('Limit must be between 1 and 100.')
+    .toInt(),
 ];
 
 module.exports = {
   joinCodeRules,
   createRules,
   statusRules,
+  leaderboardRules,
 };
