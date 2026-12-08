@@ -4,6 +4,14 @@ test('points decay linearly from the server-controlled answer time', () => {
   expect(pointsFor({ base_points: 1000, time_limit_ms: 20_000 }, true, 10_000)).toBe(750);
 });
 
+test('a correct answer at zero elapsed time earns full points', () => {
+  expect(pointsFor({ base_points: 1000, time_limit_ms: 20_000 }, true, 0)).toBe(1000);
+});
+
+test('a correct answer at the time limit earns half points', () => {
+  expect(pointsFor({ base_points: 1000, time_limit_ms: 20_000 }, true, 20_000)).toBe(500);
+});
+
 test('wrong and late answers score zero', () => {
   const question = { base_points: 1000, time_limit_ms: 20_000 };
   expect(pointsFor(question, false, 1_000)).toBe(0);
