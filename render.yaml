@@ -1,13 +1,13 @@
 # Render Blueprint: one free web service and one free PostgreSQL database.
 # In the Render dashboard: New > Blueprint > this repository. Render reads this file.
-# Change the two "name" values: they become part of your public address.
+# Service and database resource names for the Render deployment.
 services:
   - type: web
-    name: CHANGE-ME-yourgame-yourname
+    name: quizladder-api-ronnel-oraye
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci
+    buildCommand: npm ci --include=dev
     startCommand: npm run start:render
     healthCheckPath: /api/v1/health
     envVars:
@@ -15,7 +15,7 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: CHANGE-ME-yourgame-yourname-db
+          name: quizladder-api-ronnel-oraye-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
@@ -32,8 +32,8 @@ services:
         sync: false
 
 databases:
-  - name: CHANGE-ME-yourgame-yourname-db
+  - name: quizladder-api-ronnel-oraye-db
     plan: free
     region: singapore
-    databaseName: CHANGE_ME_your_game_slug
+    databaseName: quizladder_api
     ipAllowList: []          # only services inside Render may connect

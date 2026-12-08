@@ -25,7 +25,9 @@ cd Quizladder-api
 npm install
 ```
 
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
+Copy `.env.example` to `.env`. For a local PostgreSQL database, fill in the `DB_*`
+values; for a managed database, set `DATABASE_URL` instead. Set `DB_SSL=true` only
+when the database provider requires TLS.
 
 ```
 npm run db:create     (first time only)
@@ -46,7 +48,23 @@ npm run dev
 | DB_NAME | your_game_slug | Database name: your game slug, with underscores |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
+| DATABASE_URL | (provider URL) | PostgreSQL connection URL; used instead of the `DB_*` connection values outside tests. Never commit this. |
+| TEST_DATABASE_URL | (optional) | Dedicated test database URL; its database name must end in `_test`. |
+| DB_SSL | false | Enable PostgreSQL TLS when set to `true`. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+
+When `NODE_ENV=test`, local `DB_*` settings target `<DB_NAME>_test`; the API
+will not fall back to `DATABASE_URL`. If using URL-based test configuration, set
+`TEST_DATABASE_URL` to a separate database whose name ends in `_test`.
+
+## Render deployment
+
+The Render Blueprint uses a managed PostgreSQL database and a seed-free startup
+command. `npm run start:render` applies migrations, creates the initial admin if
+`ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` are configured, and starts the API. It does
+not load demo seed data. Configure `HUB_API_KEY`, `CORS_ORIGINS`,
+`ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the Render dashboard; do not put their
+values in this repository.
 
 ## Endpoints (Hub Contract v1.2)
 
