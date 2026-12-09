@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="840" viewBox="0 0 920 840" role="img" aria-labelledby="title desc">
+  <title id="title">Quizladder session activity</title>
+  <desc id="desc">A host creates and starts a session after players and questions are ready. The server cycles turns until every player reaches tile 100.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#35516e"/></marker><style>text{font-family:Segoe UI,Arial,sans-serif;fill:#172b3e}.step{fill:#f2f7fb;stroke:#4c6b8a;stroke-width:2}.decision{fill:#fff6dd;stroke:#c49b3d;stroke-width:2}.end{fill:#e5f4ef;stroke:#247568;stroke-width:2}.line{stroke:#35516e;stroke-width:2;fill:none;marker-end:url(#arrow)}.label{font-size:16px;font-weight:600}.small{font-size:14px}.title{font-size:26px;font-weight:700}</style></defs>
+  <text class="title" x="30" y="40">Session setup and game loop</text>
+  <ellipse class="end" cx="460" cy="92" rx="70" ry="28"/><text class="label" x="460" y="98" text-anchor="middle">Start</text>
+  <rect class="step" x="300" y="145" width="320" height="58" rx="14"/><text class="label" x="460" y="181" text-anchor="middle">Host creates session from an owned set</text>
+  <rect class="step" x="300" y="235" width="320" height="58" rx="14"/><text class="label" x="460" y="271" text-anchor="middle">Players join (2–4); host shares code</text>
+  <polygon class="decision" points="460,325 590,380 460,435 330,380"/><text class="label" x="460" y="376" text-anchor="middle">At least 1 question</text><text class="label" x="460" y="397" text-anchor="middle">and 2 players?</text>
+  <rect class="step" x="680" y="350" width="190" height="60" rx="14"/><text class="label" x="775" y="375" text-anchor="middle">Wait / add content</text><text class="small" x="775" y="395" text-anchor="middle">then check again</text>
+  <rect class="step" x="300" y="475" width="320" height="58" rx="14"/><text class="label" x="460" y="511" text-anchor="middle">Host starts RUNNING game</text>
+  <rect class="step" x="300" y="565" width="320" height="58" rx="14"/><text class="label" x="460" y="601" text-anchor="middle">Server selects active player and turn</text>
+  <rect class="step" x="300" y="655" width="320" height="58" rx="14"/><text class="label" x="460" y="691" text-anchor="middle">Roll → resolve event → update state</text>
+  <polygon class="decision" points="460,730 590,770 460,810 330,770"/><text class="label" x="460" y="775" text-anchor="middle">All players finished?</text>
+  <ellipse class="end" cx="760" cy="770" rx="80" ry="28"/><text class="label" x="760" y="776" text-anchor="middle">FINISHED</text>
+  <path class="line" d="M460 120V140M460 203V230M460 293V320"/>
+  <path class="line" d="M590 380H675"/><text class="small" x="625" y="369">No</text>
+  <path class="line" d="M775 350V320H620"/><path class="line" d="M460 435V470"/><text class="small" x="470" y="458">Yes</text>
+  <path class="line" d="M460 533V560M460 623V650M460 713V725"/>
+  <path class="line" d="M590 770H675"/><text class="small" x="625" y="758">Yes</text>
+  <path class="line" d="M330 770H230V594H295"/><text class="small" x="235" y="753">No: next turn</text>
+</svg>

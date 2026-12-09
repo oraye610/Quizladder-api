@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850" viewBox="0 0 1600 850" role="img" aria-labelledby="title desc">
+  <title id="title">Quizladder database entity relationship diagram</title>
+  <desc id="desc">The 11 PostgreSQL application tables with primary keys, key fields, and a complete inventory of foreign-key references.</desc>
+  <defs><style>text{font-family:Segoe UI,Arial,sans-serif;fill:#172b3e}.card{fill:#f7f9fc;stroke:#4c6b8a;stroke-width:2}.panel{fill:#fff;stroke:#8ba0b5;stroke-width:2}.name{font-size:16px;font-weight:700}.field{font-size:12px}.rel{font-size:13px}.title{font-size:26px;font-weight:700}</style></defs>
+  <text class="title" x="30" y="40">Quizladder · PostgreSQL ERD (11 application tables)</text>
+  <text class="field" x="30" y="65">Primary keys are marked PK; the relationship inventory lists child foreign keys and their referenced parent keys.</text>
+  <g>
+    <rect class="card" x="30" y="95" width="470" height="92" rx="8"/><text class="name" x="48" y="121">users</text><text class="field" x="48" y="147">PK user_id · school_id · full_name · email · role · password_hash · created_at</text>
+    <rect class="card" x="30" y="202" width="470" height="92" rx="8"/><text class="name" x="48" y="228">question_sets</text><text class="field" x="48" y="254">PK question_set_id · FK host_id · name · cover_path · created_at</text>
+    <rect class="card" x="30" y="309" width="470" height="92" rx="8"/><text class="name" x="48" y="335">answers</text><text class="field" x="48" y="361">PK answer_id · FK question_id · choice_index · answer_text · is_correct</text>
+    <rect class="card" x="30" y="416" width="470" height="92" rx="8"/><text class="name" x="48" y="442">game_sessions</text><text class="field" x="48" y="468">PK session_id · FK host_id, question_set_id, board_id, active_player_id · join_code · status</text>
+    <rect class="card" x="30" y="523" width="470" height="92" rx="8"/><text class="name" x="48" y="549">tiles</text><text class="field" x="48" y="575">PK tile_id · FK board_id · tile_number · tile_type · destination_tile</text>
+    <rect class="card" x="30" y="630" width="470" height="92" rx="8"/><text class="name" x="48" y="656">turns</text><text class="field" x="48" y="682">PK turn_id · FK session_id, player_id, event_target_player_id, question_id · event data</text>
+    <rect class="card" x="530" y="95" width="470" height="92" rx="8"/><text class="name" x="548" y="121">hosts</text><text class="field" x="548" y="147">PK host_id · FK user_id · username · password_hash · created_at</text>
+    <rect class="card" x="530" y="202" width="470" height="92" rx="8"/><text class="name" x="548" y="228">questions</text><text class="field" x="548" y="254">PK question_id · FK question_set_id · question_text</text>
+    <rect class="card" x="530" y="309" width="470" height="92" rx="8"/><text class="name" x="548" y="335">boards</text><text class="field" x="548" y="361">PK board_id · size</text>
+    <rect class="card" x="530" y="416" width="470" height="92" rx="8"/><text class="name" x="548" y="442">players</text><text class="field" x="548" y="468">PK player_id · FK session_id, user_id · nickname · avatar_color · position · score · finish state</text>
+    <rect class="card" x="530" y="523" width="470" height="92" rx="8"/><text class="name" x="548" y="549">player_answers</text><text class="field" x="548" y="575">PK player_answer_id · FK player_id, question_id, choice_id · points · answered_at</text>
+  </g>
+  <rect class="panel" x="1030" y="95" width="540" height="627" rx="10"/>
+  <text class="name" x="1050" y="124">Foreign-key relationships (child → parent)</text>
+  <text class="rel" x="1050" y="158">hosts.user_id → users.user_id (unique, nullable)</text>
+  <text class="rel" x="1050" y="186">question_sets.host_id → hosts.host_id</text>
+  <text class="rel" x="1050" y="214">questions.question_set_id → question_sets.question_set_id</text>
+  <text class="rel" x="1050" y="242">answers.question_id → questions.question_id</text>
+  <text class="rel" x="1050" y="270">game_sessions.host_id → hosts.host_id</text>
+  <text class="rel" x="1050" y="298">game_sessions.question_set_id → question_sets.question_set_id</text>
+  <text class="rel" x="1050" y="326">game_sessions.board_id → boards.board_id (unique)</text>
+  <text class="rel" x="1050" y="354">game_sessions.active_player_id → players.player_id</text>
+  <text class="rel" x="1050" y="382">tiles.board_id → boards.board_id</text>
+  <text class="rel" x="1050" y="410">players.session_id → game_sessions.session_id</text>
+  <text class="rel" x="1050" y="438">players.user_id → users.user_id</text>
+  <text class="rel" x="1050" y="466">turns.session_id → game_sessions.session_id</text>
+  <text class="rel" x="1050" y="494">turns.player_id / event_target_player_id → players</text>
+  <text class="rel" x="1050" y="522">turns.question_id → questions.question_id</text>
+  <text class="rel" x="1050" y="550">player_answers.player_id → players.player_id</text>
+  <text class="rel" x="1050" y="578">player_answers.question_id → questions.question_id</text>
+  <text class="rel" x="1050" y="606">player_answers.choice_id → answers.answer_id</text>
+  <text class="rel" x="1050" y="654">Additional UNIQUE and CHECK rules are in</text>
+  <text class="rel" x="1050" y="676">the data dictionary and technical specification.</text>
+  <text class="field" x="30" y="780">Unique constraints include per-session seats, nicknames and colors, per-question choices, per-board tile numbers, and one answer per player/question.</text>
+</svg>

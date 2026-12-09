@@ -2,17 +2,12 @@
 
 All notable changes, newest first.
 
-## [x.y.z] (Weeks 15 to 16): [Your summary]
-- [Your change]
+## [1.0.0] - 2026-12-09
 
-## [x.y.z] (Week 14): [Your summary]
-- [Your change]
-
-## [x.y.z] (Week 13): [Your summary]
-- [Your change]
-
-## [x.y.z] (Week 12): [Your summary]
-- [Your change]
-
-## 1.0.0 (Weeks 10 to 11): foundation
-- [Your change]
+- Delivered the Quizladder REST API with account registration, JWT
+  authentication, role-based host/admin access, question-set management,
+  multiplayer sessions, server-authoritative gameplay, scoring, and Hub
+  results.
+- Added PostgreSQL migrations and constraints, cover uploads, Swagger/OpenAPI
+  documentation, automated Jest coverage, and a Render Blueprint for the API
+  and database.

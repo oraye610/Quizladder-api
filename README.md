@@ -15,6 +15,11 @@ https://quizladder-api-ronnel-oraye.onrender.com/api/v1
 
 [API documentation](https://quizladder-api-ronnel-oraye.onrender.com/api/v1/docs/)
 
+Project portfolio: [Technical specification](docs/technical-spec.md) ·
+[User guide](docs/user-guide.md) · [API reference](docs/api-reference.md) ·
+[Data dictionary](docs/data-dictionary.md) ·
+[SE2 handoff](docs/se2-handoff.md) · [Diagrams](docs/diagrams/README.md)
+
 ## Tech stack
 
 | Layer | Tool |

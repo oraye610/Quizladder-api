@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="880" viewBox="0 0 1460 880" role="img" aria-labelledby="title desc">
+  <title id="title">Quizladder core model classes</title>
+  <desc id="desc">Core Sequelize model classes with selected attributes and their foreign-key associations.</desc>
+  <defs><style>text{font-family:Segoe UI,Arial,sans-serif;fill:#172b3e}.card{fill:#f5f8fc;stroke:#4c6b8a;stroke-width:2}.panel{fill:#fff;stroke:#8ba0b5;stroke-width:2}.name{font-size:17px;font-weight:700}.attr{font-size:13px}.title{font-size:26px;font-weight:700}.rel{font-size:14px}</style></defs>
+  <text class="title" x="30" y="40">Quizladder · core Sequelize models</text>
+  <text class="attr" x="30" y="66">Selected persisted attributes; associations below reflect model links and database foreign keys.</text>
+  <g>
+    <rect class="card" x="35" y="100" width="245" height="115" rx="8"/><text class="name" x="157" y="128" text-anchor="middle">User</text><text class="attr" x="50" y="155">user_id · school_id · email</text><text class="attr" x="50" y="179">role · password_hash</text><text class="attr" x="50" y="201">full_name · created_at</text>
+    <rect class="card" x="35" y="245" width="245" height="115" rx="8"/><text class="name" x="157" y="273" text-anchor="middle">Host</text><text class="attr" x="50" y="300">host_id · user_id</text><text class="attr" x="50" y="324">username · password_hash</text><text class="attr" x="50" y="346">created_at</text>
+    <rect class="card" x="35" y="390" width="245" height="115" rx="8"/><text class="name" x="157" y="418" text-anchor="middle">Player</text><text class="attr" x="50" y="445">player_id · session_id · user_id</text><text class="attr" x="50" y="469">nickname · position · score</text><text class="attr" x="50" y="491">avatar_color · finish state</text>
+    <rect class="card" x="35" y="535" width="245" height="115" rx="8"/><text class="name" x="157" y="563" text-anchor="middle">PlayerAnswer</text><text class="attr" x="50" y="590">player_id · question_id · choice_id</text><text class="attr" x="50" y="614">points · answered_at</text>
+    <rect class="card" x="330" y="100" width="245" height="115" rx="8"/><text class="name" x="452" y="128" text-anchor="middle">QuestionSet</text><text class="attr" x="345" y="155">question_set_id · host_id</text><text class="attr" x="345" y="179">name · cover_path</text><text class="attr" x="345" y="201">created_at</text>
+    <rect class="card" x="330" y="245" width="245" height="115" rx="8"/><text class="name" x="452" y="273" text-anchor="middle">Question</text><text class="attr" x="345" y="300">question_id · question_set_id</text><text class="attr" x="345" y="324">question_text</text>
+    <rect class="card" x="330" y="390" width="245" height="115" rx="8"/><text class="name" x="452" y="418" text-anchor="middle">Answer</text><text class="attr" x="345" y="445">answer_id · question_id</text><text class="attr" x="345" y="469">choice_index · answer_text</text><text class="attr" x="345" y="491">is_correct</text>
+    <rect class="card" x="625" y="100" width="245" height="115" rx="8"/><text class="name" x="747" y="128" text-anchor="middle">Session</text><text class="attr" x="640" y="155">session_id · join_code · status</text><text class="attr" x="640" y="179">host · question set · board</text><text class="attr" x="640" y="201">active player · timers</text>
+    <rect class="card" x="625" y="245" width="245" height="115" rx="8"/><text class="name" x="747" y="273" text-anchor="middle">Board</text><text class="attr" x="640" y="300">board_id · size</text>
+    <rect class="card" x="625" y="390" width="245" height="115" rx="8"/><text class="name" x="747" y="418" text-anchor="middle">Tile</text><text class="attr" x="640" y="445">tile_id · board_id · tile_number</text><text class="attr" x="640" y="469">tile_type · destination_tile</text>
+    <rect class="card" x="625" y="535" width="245" height="115" rx="8"/><text class="name" x="747" y="563" text-anchor="middle">Turn</text><text class="attr" x="640" y="590">turn_id · session_id · player_id</text><text class="attr" x="640" y="614">dice · event · question_id</text>
+  </g>
+  <rect class="panel" x="930" y="100" width="495" height="550" rx="10"/>
+  <text class="name" x="960" y="135">Associations (parent 1 → child many)</text>
+  <text class="rel" x="960" y="175">User 1 → 0..1 Host; User 1 → many Players</text>
+  <text class="rel" x="960" y="207">Host 1 → many QuestionSets and Sessions</text>
+  <text class="rel" x="960" y="239">QuestionSet 1 → many Questions and Sessions</text>
+  <text class="rel" x="960" y="271">Question 1 → many Answers</text>
+  <text class="rel" x="960" y="303">Session 1 → 1 Board; Board 1 → many Tiles</text>
+  <text class="rel" x="960" y="335">Session 1 → many Players and Turns</text>
+  <text class="rel" x="960" y="367">Player 1 → many Turns and PlayerAnswers</text>
+  <text class="rel" x="960" y="399">Question 1 → many PlayerAnswers</text>
+  <text class="rel" x="960" y="431">Answer 1 → many PlayerAnswers</text>
+  <text class="rel" x="960" y="463">Turn also references its event question and</text>
+  <text class="rel" x="960" y="485">optional punishment-target Player.</text>
+  <text class="rel" x="960" y="525">Each PlayerAnswer references one Player,</text>
+  <text class="rel" x="960" y="547">Question, and selected Answer.</text>
+  <text class="attr" x="35" y="710">Persistence uses PostgreSQL foreign keys; service rules additionally enforce ownership, role access, and valid game transitions.</text>
+</svg>
