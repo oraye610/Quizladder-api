@@ -8,6 +8,13 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
+[![CS 313 check](https://github.com/oraye610/Quizladder-api/actions/workflows/check.yml/badge.svg)](https://github.com/oraye610/Quizladder-api/actions/workflows/check.yml)
+
+Live API:
+https://quizladder-api-ronnel-oraye.onrender.com/api/v1
+
+[API documentation](https://quizladder-api-ronnel-oraye.onrender.com/api/v1/docs/)
+
 ## Tech stack
 
 | Layer | Tool |
@@ -57,14 +64,16 @@ When `NODE_ENV=test`, local `DB_*` settings target `<DB_NAME>_test`; the API
 will not fall back to `DATABASE_URL`. If using URL-based test configuration, set
 `TEST_DATABASE_URL` to a separate database whose name ends in `_test`.
 
-## Render deployment
+## Deploying to Render
 
-The Render Blueprint uses a managed PostgreSQL database and a seed-free startup
-command. `npm run start:render` applies migrations, creates the initial admin if
-`ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` are configured, and starts the API. It does
-not load demo seed data. Configure `HUB_API_KEY`, `CORS_ORIGINS`,
-`ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the Render dashboard; do not put their
-values in this repository.
+Create a new Blueprint in Render and connect this repository; Render will read
+[`render.yaml`](render.yaml) to create the web service and managed PostgreSQL
+database. The service runs `npm run start:render`, which applies migrations,
+creates the initial admin if `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` are
+configured, and starts the API. It does not load demo seed data.
+
+Set `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in
+the Render dashboard when prompted. Keep their values out of this repository.
 
 ## Tests
 
