@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650" role="img" aria-labelledby="title desc">
+  <title id="title">Quizladder API request architecture</title>
+  <desc id="desc">HTTP requests pass through Express middleware and layered routes, services, repositories, and PostgreSQL. Errors return through one global handler.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#35516e"/></marker>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#16283b}.box{fill:#f4f8fc;stroke:#4c6b8a;stroke-width:2}.store{fill:#e2f2ef;stroke:#247568;stroke-width:2}.label{font-size:18px;font-weight:600}.small{font-size:14px}.line{stroke:#35516e;stroke-width:2;fill:none;marker-end:url(#arrow)}.back{stroke:#a24a4a;stroke-width:2;stroke-dasharray:7 5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <text x="35" y="42" font-size="27" font-weight="700">Quizladder API · request path</text>
+  <text x="35" y="72" class="small">All API routes are mounted at /api/v1</text>
+  <rect class="box" x="35" y="116" width="170" height="92" rx="12"/>
+  <text class="label" x="120" y="151" text-anchor="middle">Clients</text>
+  <text class="small" x="120" y="178" text-anchor="middle">Browser · Hub</text>
+  <rect class="box" x="245" y="116" width="205" height="92" rx="12"/>
+  <text class="label" x="347" y="151" text-anchor="middle">Express middleware</text>
+  <text class="small" x="347" y="178" text-anchor="middle">Helmet · CORS · JSON</text>
+  <rect class="box" x="490" y="116" width="190" height="92" rx="12"/>
+  <text class="label" x="585" y="151" text-anchor="middle">Routes + guards</text>
+  <text class="small" x="585" y="178" text-anchor="middle">JWT · role checks</text>
+  <rect class="box" x="720" y="116" width="150" height="92" rx="12"/>
+  <text class="label" x="795" y="151" text-anchor="middle">Validators</text>
+  <text class="small" x="795" y="178" text-anchor="middle">Path · query · body</text>
+  <rect class="box" x="910" y="116" width="150" height="92" rx="12"/>
+  <text class="label" x="985" y="151" text-anchor="middle">Controllers</text>
+  <text class="small" x="985" y="178" text-anchor="middle">HTTP in/out</text>
+  <path class="line" d="M205 162H240"/><path class="line" d="M450 162H485"/><path class="line" d="M680 162H715"/><path class="line" d="M870 162H905"/>
+  <rect class="box" x="425" y="300" width="205" height="105" rx="12"/>
+  <text class="label" x="527" y="340" text-anchor="middle">Services</text>
+  <text class="small" x="527" y="369" text-anchor="middle">Rules · auth · transactions</text>
+  <rect class="box" x="690" y="300" width="205" height="105" rx="12"/>
+  <text class="label" x="792" y="340" text-anchor="middle">Repositories</text>
+  <text class="small" x="792" y="369" text-anchor="middle">Queries · persistence</text>
+  <rect class="store" x="955" y="300" width="205" height="105" rx="12"/>
+  <text class="label" x="1057" y="340" text-anchor="middle">PostgreSQL</text>
+  <text class="small" x="1057" y="369" text-anchor="middle">11 application tables</text>
+  <path class="line" d="M985 208V250H527V295"/>
+  <path class="line" d="M630 352H685"/><path class="line" d="M895 352H950"/>
+  <text class="small" x="35" y="480">Hub routes are public except GET /results, which requires X-Hub-Key.</text>
+  <text class="small" x="35" y="507">Other routes resolve the bearer token and current account role before protected handlers.</text>
+  <rect class="box" x="770" y="458" width="390" height="86" rx="12"/>
+  <text class="label" x="965" y="493" text-anchor="middle">404 + global error handler</text>
+  <text class="small" x="965" y="520" text-anchor="middle">Shared error envelope · known constraint mapping</text>
+  <path class="back" d="M955 404V500H770"/>
+</svg>

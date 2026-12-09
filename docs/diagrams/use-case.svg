@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+  <title id="title">Quizladder API use cases</title>
+  <desc id="desc">Players join and play games, hosts manage questions and sessions, admins manage roles, and the Library Game Hub reads finished results.</desc>
+  <defs><style>text{font-family:Segoe UI,Arial,sans-serif;fill:#172b3e}.actor{fill:#f0f5fa;stroke:#526f8a;stroke-width:2}.use{fill:#e6f4f1;stroke:#287568;stroke-width:2}.link{stroke:#70869a;stroke-width:2}.title{font-size:27px;font-weight:700}.label{font-size:17px;font-weight:600}.small{font-size:14px}</style></defs>
+  <text class="title" x="30" y="42">Quizladder API · use cases</text>
+  <rect class="actor" x="30" y="130" width="170" height="78" rx="14"/><text class="label" x="115" y="176" text-anchor="middle">Player</text>
+  <rect class="actor" x="30" y="270" width="170" height="78" rx="14"/><text class="label" x="115" y="316" text-anchor="middle">Host</text>
+  <rect class="actor" x="30" y="410" width="170" height="78" rx="14"/><text class="label" x="115" y="456" text-anchor="middle">Admin</text>
+  <rect class="actor" x="905" y="270" width="185" height="78" rx="14"/><text class="label" x="997" y="316" text-anchor="middle">Library Game Hub</text>
+  <rect class="use" x="330" y="90" width="260" height="70" rx="30"/><text class="label" x="460" y="132" text-anchor="middle">Register and log in</text>
+  <rect class="use" x="330" y="185" width="260" height="70" rx="30"/><text class="label" x="460" y="227" text-anchor="middle">Join / rejoin a session</text>
+  <rect class="use" x="330" y="280" width="260" height="70" rx="30"/><text class="label" x="460" y="322" text-anchor="middle">Play and view standings</text>
+  <rect class="use" x="650" y="185" width="220" height="70" rx="30"/><text class="label" x="760" y="227" text-anchor="middle">Manage question sets</text>
+  <rect class="use" x="650" y="280" width="220" height="70" rx="30"/><text class="label" x="760" y="322" text-anchor="middle">Create / run sessions</text>
+  <rect class="use" x="330" y="405" width="260" height="70" rx="30"/><text class="label" x="460" y="447" text-anchor="middle">Manage account roles</text>
+  <rect class="use" x="650" y="405" width="220" height="70" rx="30"/><text class="label" x="760" y="447" text-anchor="middle">Read game results</text>
+  <path class="link" d="M200 169H325M200 169H280V220H325M200 169H270V315H325"/>
+  <path class="link" d="M200 309H325V220M200 309H325V315M200 309H645V220M200 309H645V315"/>
+  <path class="link" d="M200 449H325M200 449H645V440"/>
+  <path class="link" d="M905 309H875V440"/>
+  <text class="small" x="330" y="545">Protected operations use bearer authentication and role/ownership guards.</text>
+  <text class="small" x="330" y="570">The Hub results use a separate X-Hub-Key; game-info and health are public.</text>
+</svg>

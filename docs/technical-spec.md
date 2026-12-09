@@ -1,58 +1,109 @@
-# Technical specification: [Your Game Title] API
+# Quizladder API technical specification
 
-Version [x.y.z], SE1 final build. Developer: [Your full name] ([your GitHub username]), BSCS [3-1 or 3-2]. Group: [Group name].
+Version 1.0.0, SE1 final build. Developer: Ronnel F. Oraye (@oraye610), BSCS
+3-1. Group 8.
 
 ## 1. Purpose and scope
 
-[Your description: what the game is, who plays it, who hosts it, what the Library Game Hub reads. Say what SE1 covers (the backend) and what SE2 will add (the frontend).]
+Quizladder is a multiplayer educational Snakes and Ladders game for the SorSU
+Bulan Campus library. Players answer questions while moving around a 100-tile
+board; hosts prepare question sets and run games. The Library Game Hub reads
+public game information and authenticated results. This SE1 project provides
+the REST API, database, and interactive API documentation. The SE2 frontend
+will provide role-specific browser screens that use this API.
 
 ## 2. Architecture
 
-![Architecture](diagrams/architecture.png)
+![Request architecture](diagrams/architecture.svg)
 
-[Your description: the path of one request through your middleware and layers.]
+A request passes through Express security headers, request logging (except in
+tests), CORS, JSON parsing, static cover serving, and the `/api/v1` router.
+Hub endpoints are mounted before optional user-token resolution; protected
+routes then use role guards and request validators. Controllers call services,
+which coordinate repositories and Sequelize models. Unmatched requests reach
+the 404 handler, and errors reach one final handler that maps application and
+known database-constraint errors to the API's error envelope.
 
 | Layer | Folder | Responsibility | Never |
 |---|---|---|---|
-| Routes | `src/routes` | [Your description] | [Your description] |
-| Validators | `src/validators` | [Your description] | [Your description] |
-| Controllers | `src/controllers` | [Your description] | [Your description] |
-| Services | `src/services` | [Your description] | [Your description] |
-| Repositories | `src/repositories` | [Your description] | [Your description] |
-| Models | `src/models` | [Your description] | [Your description] |
+| Routes | `src/routes` | Map HTTP methods and paths to middleware and controllers. | Contain game rules or database queries. |
+| Validators | `src/validators` | Check and normalize path, query, and body input. | Decide ownership or mutate stored data. |
+| Controllers | `src/controllers` | Translate the HTTP request into a service call and shape its response. | Implement game rules or access the database directly. |
+| Services | `src/services` | Enforce authorization, game state transitions, and application rules. | Parse raw HTTP input or format Express responses. |
+| Repositories | `src/repositories` | Read and write model data, including transactional queries. | Decide HTTP status codes or expose persistence details to clients. |
+| Models | `src/models` | Describe the Sequelize entities and their associations. | Replace service-level authorization and validation. |
 
 ## 3. Data
 
-[Your description: how many tables, and a link to data-dictionary.md.]
+The PostgreSQL schema has 11 application tables. The generated
+[data dictionary](data-dictionary.md) describes every table and column.
 
-![ERD](diagrams/erd.png)
+![Entity relationship diagram](diagrams/erd.svg)
 
-[Your description: the rules your database enforces by itself (UNIQUE, CHECK, foreign keys) and which code each becomes in constraint-map.js.]
+The database enforces primary and foreign keys, unique account school IDs and
+emails, unique host usernames and question-set names, and per-session unique
+player nicknames, avatar colors, and account seats. It also enforces one board
+per game, unique choice and tile numbers within their parent records, and one
+answer per player per question. CHECK constraints limit roles and statuses,
+board size and positions, tile and event values, and related numeric ranges.
+Known unique and foreign-key conflicts are translated to client-facing error
+codes in `src/errors/constraint-map.js`; database integrity is the final guard
+against concurrent duplicates as well as an input-validation safeguard.
 
 ## 4. Security
 
 | Concern | Decision |
 |---|---|
-| Passwords | [Your description] |
-| Login and tokens | [Your description] |
-| Roles | [Your description] |
-| Input | [Your description] |
-| Your game's trust boundary | [Your description: what the server decides instead of the client] |
-| Browsers (CORS) | [Your description] |
-| The Hub | [Your description] |
+| Passwords | Passwords are hashed with bcrypt (10 rounds); plaintext passwords are not stored. The initial Render administrator is created from dashboard-only `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` settings. |
+| Login and tokens | Login returns an HS256-signed JWT (one-hour default expiry). A bearer token is signed, not encrypted. Each request resolves the account and current role from PostgreSQL; an expired, malformed, or revoked-account token is rejected. |
+| Roles | Registration creates `PLAYER` accounts. An `ADMIN` assigns `HOST` or `ADMIN` roles. Route guards enforce the `PLAYER`, `HOST`, and `ADMIN` permissions. |
+| Input | Express validators check request data. Cover uploads accept one PNG or JPEG up to 1 MB and verify its file signature; filenames are generated by the server. |
+| Game trust boundary | The server chooses dice results, validates the active player and session state, hides answer correctness until submission, calculates points, applies movement and tile effects, and resolves turn/question timeouts. |
+| Browsers (CORS) | Browser origins must be listed in the comma-separated `CORS_ORIGINS` setting. Requests without an `Origin` header are allowed for non-browser clients. |
+| The Hub | `GET /api/v1/results` requires `X-Hub-Key`; the key is compared using a timing-safe check and is configured outside source control. |
+
+Errors use `{ "error": { "code": "...", "message": "..." } }`; validation
+errors may also include field details. Unexpected server errors return a
+generic message rather than internal exception details.
 
 ## 5. Quality
 
-[Your description: number of Jest tests (unit and HTTP), line coverage, the Postman run (requests and tests), the automatic check.]
+| Check | Result |
+|---|---|
+| Jest | 17 suites passed; 77 tests passed. |
+| Line coverage | 80.65% (938 of 1,163 lines) from `npm run test:coverage`. |
+| Postman collection | The Week 11 collection contains 97 requests, 98 `pm.test` calls, and 127 `pm.expect` calls. Newman was not available in this environment, so no Postman execution result is claimed. |
+| Automatic check | GitHub Actions runs the `CS 313 check` workflow on pushes and manual dispatch; it invokes `scripts/ci-check.js`. |
+
+The [generated API reference](api-reference.md) lists all 30 operations. The
+same OpenAPI document powers the interactive Swagger UI at
+[`/api/v1/docs/`](https://quizladder-api-ronnel-oraye.onrender.com/api/v1/docs/).
 
 ## 6. Deployment
 
-[Your description: Render web service and database, the start command, the live address, the free-plan limits.]
+The Render Blueprint in `render.yaml` provisions a Node web service and
+PostgreSQL database in Singapore. `npm run start:render` applies migrations,
+creates the first administrator when its two settings are present, and starts
+the API; it intentionally does not seed demo data. Set `HUB_API_KEY`,
+`CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in Render.
+
+- Live API: <https://quizladder-api-ronnel-oraye.onrender.com/api/v1>
+- Swagger UI: <https://quizladder-api-ronnel-oraye.onrender.com/api/v1/docs/>
+
+The configured free web service spins down after 15 minutes without traffic
+and can take about a minute to wake. Its filesystem is ephemeral, so uploaded
+covers are not durable across restarts or spin-downs. The free PostgreSQL plan
+has a 1 GB limit, expires after 30 days, and does not include backups; it is
+for evaluation rather than production data. See Render's
+[free instance limits](https://render.com/docs/free).
 
 ## 7. Decisions and their reasons
 
-| Decision | Reason | Alternative not taken |
+| Decision | Reason | Alternative not taken; cost accepted |
 |---|---|---|
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
+| Express routes, controllers, services, repositories, and Sequelize models are separate layers. | Each part has one job, and business rules can be tested without HTTP plumbing. | A single route module would use fewer files, but mix request parsing, game rules, and persistence. |
+| PostgreSQL constraints backstop application validation. | Unique seats, answers, and content remain correct under concurrent requests. | Application-only checks are simpler, but can race and allow duplicate records. |
+| Roles are reloaded from the database for each authenticated request. | Role changes and account removal take effect without waiting for a token to expire. | Trusting the JWT role alone is faster, but leaves stale permissions active until expiry. |
+| Gameplay state, scoring, and timeouts are server-authoritative. | Clients cannot choose dice, award points, skip the active turn, or reveal correct choices. | Client-side game logic is easier to implement, but cannot be trusted for competitive results. |
+| A fixed 100-tile board and server-created board records are used for each session. | The implemented game has a predictable finish and per-game tile effects. | Configurable board sizes add flexibility, but require additional rules and client layouts. |
+| Render's free web service and database are used for the class demonstration. | A Blueprint makes the API and database reproducible without committing credentials. | Paid, durable infrastructure costs more; free-plan sleep, ephemeral uploads, database expiry, and lack of backups are accepted for evaluation only. |
